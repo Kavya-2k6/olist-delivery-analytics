@@ -1,8 +1,9 @@
 # Project log: Olist delivery analytics
 
 ## Status
-- Phase 1 (foundation): done
-- Phase 2 (SQL analysis): Q1 and Q2 done, Q3 to Q12 pending
+- Phase 1 (foundation): done. Pipeline, tests and requirements committed.
+- Phase 2 (SQL analysis): Q1 and Q2 done with tests. Q3 onward pending.
+- Phase 3 (model): pending. Known issue: median fill uses full dataset (leakage). Fix to train-only median.
 
 ## Decisions
 - Late = actual delivery date after estimated delivery date.
