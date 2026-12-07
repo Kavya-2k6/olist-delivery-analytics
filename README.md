@@ -38,6 +38,7 @@ Olist public dataset (Kaggle), 9 CSV files covering about 99,000 orders, 113,000
 - The state-level late rate (0.321) goes with more late orders.
 - Freight (0.211) goes with more late orders. Item count (0.170) goes with fewer. Price and weight are close to zero.
 - These weights are scaled, so they compare inputs with each other, not in real units.
+- The risk scores are rankings, not probabilities. The mean score is about 0.60 against a 6.61% base late rate, so a score of 0.60 does not mean a 60% chance of lateness. Only the ranking is meaningful.
 
 **Final test (untouched, June to August 2018, 14,471 orders, base rate 6.61%)**
 - PR-AUC 0.0967, ROC-AUC 0.6023.
