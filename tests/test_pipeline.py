@@ -85,3 +85,13 @@ def test_model_data_shape_and_values():
 def test_no_leakage_in_features():
     forbidden = {"is_late", "delivered_date", "purchase_time", "estimated_date"}
     assert not forbidden.intersection(MODEL_FEATURES)
+
+
+def test_q5_days_late_is_positive():
+    conn = get_conn()
+    try:
+        avg_all, avg_late, count = conn.execute(get_statement(4)).fetchone()
+    finally:
+        conn.close()
+    assert count == 96470
+    assert avg_late > 0

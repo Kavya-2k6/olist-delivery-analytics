@@ -85,3 +85,16 @@ FROM order_categories
 GROUP BY category
 HAVING COUNT(*) >= 100
 ORDER BY late_rate_pct DESC;
+
+-- Q5: Average days early or late by seller state (at least 100 orders)
+-- Business question: By how much do late orders miss the promise, on average?
+
+SELECT
+    ROUND(AVG(julianday(order_delivered_customer_date) - julianday(order_estimated_delivery_date)), 2) AS avg_days_vs_promise,
+    ROUND(AVG(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date
+                   THEN julianday(order_delivered_customer_date) - julianday(order_estimated_delivery_date)
+              END), 2) AS avg_days_late_when_late,
+    COUNT(*) AS delivered_orders
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL;
