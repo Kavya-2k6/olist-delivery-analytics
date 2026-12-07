@@ -26,6 +26,7 @@
 - Q6 (top 20 sellers by late order count, at least 50 orders): the largest late-order counts (49 to 63) come partly from high volume. Seller 8160… has a 16.58% late rate on 380 orders, while seller 3d87… has 5.92% on 1,064 orders. Rate and volume must be read together.
 - Q7 (highest late rate, at least 50 orders): the worst sellers reach 16% to 18% late, on 50 to 89 orders each. Q6 and Q7 identify different sellers, so both lists are needed for review.
 - Validation (chronological, last ~70% to 85% of orders): late rate 5.34%. Logistic regression PR-AUC 0.1204, ROC-AUC 0.7241, precision 9.38%, recall 69.73% at cut-off 0.5. Random forest PR-AUC 0.1141, ROC-AUC 0.6928. Logistic regression kept as the simpler model with comparable or better results.
+- Added state-level late rate (calculated from training orders only). Logistic regression PR-AUC on validation rose from 0.1204 to 0.1394. Kept, since the gain exceeds the 0.01 rule. Not a per-seller rate. To be confirmed on test in Step 6.
 
 ## Interpretations (not yet proven)
 - Spikes in November 2017 and early 2018 coincide with peak sales periods. Possible causes include carrier capacity, holidays or strikes. The dataset has no carrier or holiday data, so these are unconfirmed.
