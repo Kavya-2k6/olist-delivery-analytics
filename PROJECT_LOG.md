@@ -40,6 +40,7 @@
 - Same-state shipping is associated with fewer late orders. This is correlation, not proof of cause.
 - An order with items from sellers in two states counts in both states.
 - Monthly trends are based on purchase month, and volume changes sharply over time.
+- Fixed: missing-weight median was calculated on all orders (750 g). It is now learned from training orders only (800 g), via a scikit-learn Pipeline in src/modelling.py.
 
 ## Open questions
 - Why is MA so much later? Check carriers or distances once available.
