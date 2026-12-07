@@ -74,3 +74,22 @@ st.write(
     "The final test row is the honest result. It dropped to about 1.5, from about 3.2 on validation "
     "when the model was being chosen. The cause of the drop is not established."
 )
+st.subheader("What the model relies on")
+st.caption("These are associations within the data, not causes. "
+           "Each input is scaled, so the numbers can be compared with each other.")
+
+
+@st.cache_data
+def feature_weights():
+    model = load_saved_model()
+    coefs = model.named_steps["model"].coef_[0]
+    names = FEATURES
+    df = pd.DataFrame({"Input": names, "Weight": coefs})
+    df["Direction"] = np.where(df["Weight"] > 0,
+                               "Higher value goes with more late orders",
+                               "Higher value goes with fewer late orders")
+    df["Strength"] = df["Weight"].abs().round(3)
+    return df.sort_values("Strength", ascending=False)[["Input", "Direction", "Strength"]]
+
+
+st.dataframe(feature_weights(), hide_index=True, use_container_width=True)
