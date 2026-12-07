@@ -38,3 +38,23 @@ FROM order_sellers
 GROUP BY seller_state
 HAVING COUNT(*) >= 100
 ORDER BY late_rate_pct DESC;
+
+-- Q3: Late delivery rate by month of purchase
+-- Business question: Is lateness getting better or worse over time?
+
+SELECT
+    substr(order_purchase_timestamp, 1, 7) AS purchase_month,
+    COUNT(*) AS delivered_orders,
+    SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date
+             THEN 1 ELSE 0 END) AS late_orders,
+    ROUND(
+        100.0 * SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date
+                         THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS late_rate_pct
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL
+GROUP BY purchase_month
+HAVING COUNT(*) >= 100
+ORDER BY purchase_month;

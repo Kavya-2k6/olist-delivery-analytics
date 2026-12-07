@@ -9,6 +9,18 @@ def get_conn():
     return sqlite3.connect(DB_PATH)
 
 
+def get_statement(index):
+    # Splits the SQL file into statements and returns the one at this index
+    with open(SQL_FILE) as f:
+        statements = [s.strip() for s in f.read().split(";") if s.strip()]
+    # Remove comment-only lines so each statement runs cleanly
+    cleaned = []
+    for s in statements:
+        lines = [l for l in s.splitlines() if not l.strip().startswith("--")]
+        cleaned.append("\n".join(lines))
+    return cleaned[index]
+
+
 def test_row_counts():
     conn = get_conn()
     try:
@@ -30,26 +42,34 @@ def test_order_ids_unique():
 
 
 def test_q1_known_values():
-    # Q1 is the first statement in the SQL file
-    q1 = open(SQL_FILE).read().split(";")[0]
     conn = get_conn()
     try:
-        result = conn.execute(q1).fetchone()
+        result = conn.execute(get_statement(0)).fetchone()
     finally:
         conn.close()
     assert result == (96470, 7826, 8.11)
 
 
 def test_q2_minimum_volume():
-    # Q2 is the second statement. Every state in it must have at least 100 orders.
-    q2 = open(SQL_FILE).read().split(";")[1]
     conn = get_conn()
     try:
-        rows = conn.execute(q2).fetchall()
+        rows = conn.execute(get_statement(1)).fetchall()
     finally:
         conn.close()
     assert len(rows) > 0
     assert all(row[1] >= 100 for row in rows)
+
+
+def test_q3_months_have_minimum_volume():
+    conn = get_conn()
+    try:
+        rows = conn.execute(get_statement(2)).fetchall()
+    finally:
+        conn.close()
+    assert len(rows) > 0
+    assert all(row[1] >= 100 for row in rows)
+    # Every month should have a valid late rate between 0 and 100
+    assert all(0 <= row[3] <= 100 for row in rows)
 
 
 def test_model_data_shape_and_values():
