@@ -4,8 +4,8 @@
 - Phase 1 (foundation): done. Pipeline, tests, config and pinned requirements committed.
 - Phase 2 (SQL analysis): done. Q1 to Q7, each with a test. Q1 cross-checked against pandas.
 - Phase 3 (model): done. Leakage-safe pipeline, chronological split, model comparison, review-capacity ranking, one untouched final test.
-- Phase 4 (Streamlit app): not started.
-- Phase 5 (README, deployment): not started.
+- Phase 4 (Streamlit app): done. Three pages (Overview, Where lateness happens, Risk ranking). Reads the saved model.
+- Phase 5 (README, deployment): README done. Deployment not started.
 - Phase 6 (interview preparation): not started.
 
 ## Decisions
@@ -58,7 +58,8 @@
 - The model is a weak triage aid. It ranks orders better than chance, but its top 10% is only about 1.5 times as likely to be late on the final test period.
 
 ## Known issues
-
+- Phase 3 and app code has tests for the data rules and model loading, but the data-dependent tests run only locally.
+- requirements.txt was reduced to the packages this project uses. The earlier full environment freeze included Windows-only packages that broke the CI install.
 
 ## Open questions
 - Why is MA so much later? Check carriers or distances once available. Not answerable from this dataset.
