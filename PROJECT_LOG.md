@@ -5,7 +5,7 @@
 - Phase 2 (SQL analysis): done. Q1 to Q7, each with a test. Q1 cross-checked against pandas.
 - Phase 3 (model): done. Leakage-safe pipeline, chronological split, model comparison, review-capacity ranking, one untouched final test.
 - Phase 4 (Streamlit app): done. Three pages (Overview, Where lateness happens, Risk ranking). Reads the saved model.
-- Phase 5 (README, deployment): README done. Deployment not started.
+- Phase 5 (README, deployment): done. App deployed on Streamlit Community Cloud at https://olist-delivery-analysis.streamlit.app/. Deployed app reads precomputed exports and the committed model.
 - Phase 6 (interview preparation): not started.
 
 ## Decisions
