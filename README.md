@@ -2,8 +2,7 @@
 
 An analysis of late deliveries on the Olist Brazilian e-commerce marketplace. It answers one question: where do late deliveries happen, and how well can a simple model flag orders likely to be late?
 
-**Status:** analysis, model and Streamlit app complete. Deployment not yet done.
-
+**Status:** analysis, model, Streamlit app and deployment complete.
 ## Data
 
 Olist public dataset (Kaggle), 9 CSV files covering about 99,000 orders, 113,000 items, 3,000 sellers, and their customers. The data is real, historical, and public. It does not include carrier, route, or holiday information.
@@ -47,7 +46,7 @@ Olist public dataset (Kaggle), 9 CSV files covering about 99,000 orders, 113,000
 The test result is much weaker than validation. The model is a weak triage aid. It ranks orders better than chance, but it is not reliable enough to act on alone.
 
 ## Streamlit app
-
+**Live app:** https://olist-delivery-analysis.streamlit.app/
 Three pages, run with `streamlit run app/streamlit_app.py`:
 - **Overview:** headline numbers and the monthly late-rate trend.
 - **Where lateness happens:** seller state and product category rankings, with the minimum-volume rule stated on the page.
