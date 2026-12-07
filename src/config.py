@@ -12,3 +12,12 @@ CUSTOMERS_CSV = DATA_DIR / "olist_customers_dataset.csv"
 
 MODEL_DATA_CSV = PROJECT_ROOT / "model_data.csv"
 DB_PATH = PROJECT_ROOT / "olist.db"
+# Features the model is allowed to use. Each is known at purchase time.
+MODEL_FEATURES = [
+    "n_items",
+    "total_price",
+    "total_freight",
+    "total_weight_g",
+    "promised_days",
+    "same_state",
+]
