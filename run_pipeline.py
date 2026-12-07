@@ -4,8 +4,10 @@ import sys
 STEPS = [
     ["-m", "src.build_database"],
     ["build_model_data.py"],
-    ["train_model.py"],
     ["-m", "pytest", "-q"],
+    ["-m", "src.compare_models"],
+    ["-m", "src.threshold"],
+    ["-m", "src.final_test"],
 ]
 
 for args in STEPS:
