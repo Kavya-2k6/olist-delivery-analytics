@@ -3,3 +3,4 @@ data/
 __pycache__/
 *.pyc
 model_data.csv
+olist.db
