@@ -30,6 +30,7 @@
 - Validation (chronological, last ~70% to 85% of orders): late rate 5.34%. Logistic regression PR-AUC 0.1204, ROC-AUC 0.7241, precision 9.38%, recall 69.73% at cut-off 0.5. Random forest PR-AUC 0.1141, ROC-AUC 0.6928. Logistic regression kept as the simpler model with comparable or better results.
 - Added state-level late rate (calculated from training orders only). Logistic regression PR-AUC on validation rose from 0.1204 to 0.1394. Kept, since the gain exceeds the 0.01 rule. Not a per-seller rate. To be confirmed on test in Step 6.
 - Risk ranking on chronological validation (base late rate 5.34%): top 1% reviewed gives 22.8% late (lift 4.3); top 10% gives 17.1% late (lift 3.2) and catches 32% of late orders. Fixed probability cut-offs were rejected because most orders fell on one side of them.
+- FINAL TEST (untouched, June to August 2018, 14,471 orders, base late rate 6.61%): PR-AUC 0.0967, ROC-AUC 0.6023. Top 10% reviewed: 9.8% late (lift 1.48), catches 14.8% of late orders. Performance is substantially weaker than on validation (lift 3.20). Model is a weak triage aid. Reported as-is.
 ## Interpretations (not yet proven)
 - Spikes in November 2017 and early 2018 coincide with peak sales periods. Possible causes include carrier capacity, holidays or strikes. The dataset has no carrier or holiday data, so these are unconfirmed.
 - The final months may be incomplete, because late orders may not have been delivered when the data was collected. Check before claiming any trend at the end of the period.
@@ -46,6 +47,7 @@
 - Monthly trends are based on purchase month, and volume changes sharply over time.
 - Fixed: missing-weight median was calculated on all orders (750 g). It is now learned from training orders only (800 g), via a scikit-learn Pipeline in src/modelling.py.
 - Earlier model numbers (56.82% accuracy, 11.64% precision, 65.62% recall) came from a random split and are superseded by the chronological results above.
+- Model performance degrades from validation to the final test period. Cause not established. Monitoring and retraining would be needed in production.
 
 ## Open questions
 - Why is MA so much later? Check carriers or distances once available.
