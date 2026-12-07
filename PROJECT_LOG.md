@@ -22,6 +22,7 @@
 - Cut-off: chosen by review capacity (top 1%, 5%, 10%, and so on), not by probability. Fixed probability cut-offs were rejected because most orders fell on one side of them.
 - Final test: model and review rule frozen before the test run. The test period was scored once, and the result is reported as it is.
 - Reproducibility: python run_pipeline.py rebuilds the database, model data, tests, comparison, review table and final test. Every reported number comes from this command.
+- Seller concentration is calculated per seller-order pair, consistent with Q2 and Q4. The README must state this.
 
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%.
@@ -33,6 +34,7 @@
 - Q5: average delivery is 11.18 days before the promise. Late orders miss by 9.55 days on average.
 - Q6: the sellers with the most late orders are partly high-volume. Seller 8160… has a 16.58% late rate on 380 orders. Seller 3d87… has 5.92% on 1,064 orders.
 - Q7: the highest-rate sellers reach 16% to 18% late, on 50 to 89 orders each. Q6 and Q7 identify different sellers.
+- Q8 (seller concentration, counted per seller-order pair): 2,970 sellers. The top 10% of sellers (about 297) account for 72.77% of late seller-order pairs (5,708 of 7,844). Pairs differ from the 7,826 orders because orders with items from two sellers count once per seller. Concentration shows where late orders come from, not why.
 - Validation, without the state feature: late rate 5.34%. Logistic regression PR-AUC 0.1204, ROC-AUC 0.7241. Random forest PR-AUC 0.1141.
 - Validation, with the state feature (honest, expanding version): logistic PR-AUC 0.1354, ROC-AUC 0.7218. Random forest PR-AUC 0.1082. The gain of 0.015 over the no-state baseline clears the 0.01 rule, so the feature is kept.
 - Review-capacity ranking on validation (base 5.34%): top 1% gives 22.8% late (lift 4.3). Top 10% gives 17.1% late (lift 3.2) and catches 32% of late orders.

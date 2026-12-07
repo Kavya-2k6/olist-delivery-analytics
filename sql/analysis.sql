@@ -148,3 +148,34 @@ GROUP BY seller_id
 HAVING COUNT(*) >= 50
 ORDER BY late_rate_pct DESC
 LIMIT 20;
+
+-- Q8: Concentration of late orders across sellers
+-- Business question: What share of late orders comes from the top 10% of sellers?
+
+WITH seller_orders AS (
+    SELECT DISTINCT oi.seller_id, o.order_id,
+           CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+                THEN 1 ELSE 0 END AS is_late
+    FROM orders o
+    JOIN order_items oi ON oi.order_id = o.order_id
+    WHERE o.order_status = 'delivered'
+      AND o.order_delivered_customer_date IS NOT NULL
+),
+seller_totals AS (
+    SELECT seller_id, SUM(is_late) AS late_orders
+    FROM seller_orders
+    GROUP BY seller_id
+),
+ranked AS (
+    SELECT seller_id, late_orders,
+           ROW_NUMBER() OVER (ORDER BY late_orders DESC) AS rnk,
+           COUNT(*) OVER () AS n_sellers
+    FROM seller_totals
+)
+SELECT
+    n_sellers,
+    SUM(CASE WHEN rnk <= 0.10 * n_sellers THEN late_orders ELSE 0 END) AS late_from_top10pct,
+    SUM(late_orders) AS total_late,
+    ROUND(100.0 * SUM(CASE WHEN rnk <= 0.10 * n_sellers THEN late_orders ELSE 0 END)
+          / SUM(late_orders), 2) AS share_from_top10pct
+FROM ranked;

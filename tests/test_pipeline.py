@@ -114,3 +114,13 @@ def test_q7_rates_are_valid():
     assert len(rows) > 0
     assert all(row[1] >= 50 for row in rows)
     assert all(0 <= row[3] <= 100 for row in rows)
+
+def test_q8_concentration_is_a_valid_share():
+    conn = get_conn()
+    try:
+        n_sellers, late_top, total, share = conn.execute(get_statement(7)).fetchone()
+    finally:
+        conn.close()
+    assert n_sellers > 0
+    assert 0 < share <= 100
+    assert late_top <= total
