@@ -1,4 +1,4 @@
-import sys 
+import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -10,9 +10,17 @@ from src.config import DB_PATH
 st.set_page_config(page_title="Olist Delivery Analytics", layout="wide")
 
 
+def check_database():
+    if not Path(DB_PATH).exists():
+        st.error(
+            "The database `olist.db` was not found. "
+            "Run `python run_pipeline.py` from the project root to build it."
+        )
+        st.stop()
+
+
 @st.cache_data
 def monthly_trend():
-    # Same definition as Q3 in sql/analysis.sql
     conn = sqlite3.connect(DB_PATH)
     try:
         return pd.read_sql_query("""
@@ -34,10 +42,9 @@ def monthly_trend():
 
 @st.cache_data
 def overall_rate():
-    # Same definition as Q1 in sql/analysis.sql
     conn = sqlite3.connect(DB_PATH)
     try:
-        row = conn.execute("""
+        return conn.execute("""
             SELECT COUNT(*),
                    SUM(CASE WHEN order_delivered_customer_date >
                        order_estimated_delivery_date THEN 1 ELSE 0 END),
@@ -47,10 +54,11 @@ def overall_rate():
             WHERE order_status = 'delivered'
               AND order_delivered_customer_date IS NOT NULL
         """).fetchone()
-        return row
     finally:
         conn.close()
 
+
+check_database()
 
 st.title("Olist Delivery Analytics")
 st.caption("Late deliveries on the Olist marketplace, 2016 to 2018")
@@ -63,7 +71,8 @@ col3.metric("Late rate", f"{rate}%")
 
 st.subheader("Late rate by purchase month")
 st.caption("Months with fewer than 100 delivered orders are excluded. "
-           "The latest months may be incomplete, so read them with care.")
+           "The earliest month (2016-10, 265 orders) and the latest months may be "
+           "incomplete or unrepresentative, so read them with care.")
 trend = monthly_trend()
 st.line_chart(trend.set_index("month")["late_rate_pct"])
 
