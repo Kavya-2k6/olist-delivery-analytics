@@ -3,23 +3,30 @@ from sklearn.metrics import average_precision_score, roc_auc_score, precision_sc
 from src.config import MODEL_DATA_CSV, MODEL_FEATURES
 from src.splits import chronological_split
 from src.modelling import prepare_weights, build_pipeline
+from src.seller_feature import add_expanding_state_rate
+
+FEATURES = MODEL_FEATURES + ["seller_late_rate"]
+CUTOFF_DATE = "2018-09-01"
+
+
+def load_prepared():
+    # One place for all preparation, so every script uses identical data
+    df = pd.read_csv(MODEL_DATA_CSV, parse_dates=["purchase_time"])
+    df = df[df["purchase_time"] < CUTOFF_DATE]
+    df = prepare_weights(df)
+    df = add_expanding_state_rate(df)
+    return chronological_split(df)
 
 
 def compare(model_names=("logistic", "forest")):
-    df = pd.read_csv(MODEL_DATA_CSV, parse_dates=["purchase_time"])
-    df = prepare_weights(df)
-    train, valid, _ = chronological_split(df)
-
+    train, valid, _ = load_prepared()
     results = {}
     for name in model_names:
         pipe = build_pipeline(name)
-        pipe.fit(train[MODEL_FEATURES], train["is_late"])
-
-        # Probability that each validation order is late
-        prob = pipe.predict_proba(valid[MODEL_FEATURES])[:, 1]
+        pipe.fit(train[FEATURES], train["is_late"])
+        prob = pipe.predict_proba(valid[FEATURES])[:, 1]
         pred = (prob >= 0.5).astype(int)
         y = valid["is_late"]
-
         results[name] = {
             "PR-AUC": round(average_precision_score(y, prob), 4),
             "ROC-AUC": round(roc_auc_score(y, prob), 4),
@@ -30,7 +37,6 @@ def compare(model_names=("logistic", "forest")):
 
 
 if __name__ == "__main__":
-    print("Validation late rate:", round(
-        chronological_split(prepare_weights(
-            pd.read_csv(MODEL_DATA_CSV, parse_dates=["purchase_time"])))[1]["is_late"].mean() * 100, 2), "%")
+    _, valid, _ = load_prepared()
+    print("Validation late rate:", round(valid["is_late"].mean() * 100, 2), "%")
     print(compare())

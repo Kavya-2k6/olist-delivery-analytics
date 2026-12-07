@@ -13,6 +13,7 @@
 - Months with fewer than 100 delivered orders are excluded from the monthly trend.
 - Q2 and Q4 count an order once per seller state or product category it involves. An order with items from two states or categories appears in both. Totals therefore exceed 96,470 and are not meant to sum to the overall count.
 - Orders placed from September 2018 onward are excluded from modelling. Only 20 orders exist, none delivered, so they are incomplete. April to August 2018 are 97.5% to 98.9% delivered and are kept.
+- Model: logistic regression with the honest expanding state late rate. Chosen over random forest (weaker on PR-AUC and ROC-AUC). Cut-off is chosen by review capacity, not by probability.
 
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%.
@@ -28,7 +29,7 @@
 - Q7 (highest late rate, at least 50 orders): the worst sellers reach 16% to 18% late, on 50 to 89 orders each. Q6 and Q7 identify different sellers, so both lists are needed for review.
 - Validation (chronological, last ~70% to 85% of orders): late rate 5.34%. Logistic regression PR-AUC 0.1204, ROC-AUC 0.7241, precision 9.38%, recall 69.73% at cut-off 0.5. Random forest PR-AUC 0.1141, ROC-AUC 0.6928. Logistic regression kept as the simpler model with comparable or better results.
 - Added state-level late rate (calculated from training orders only). Logistic regression PR-AUC on validation rose from 0.1204 to 0.1394. Kept, since the gain exceeds the 0.01 rule. Not a per-seller rate. To be confirmed on test in Step 6.
-
+- Risk ranking on chronological validation (base late rate 5.34%): top 1% reviewed gives 22.8% late (lift 4.3); top 10% gives 17.1% late (lift 3.2) and catches 32% of late orders. Fixed probability cut-offs were rejected because most orders fell on one side of them.
 ## Interpretations (not yet proven)
 - Spikes in November 2017 and early 2018 coincide with peak sales periods. Possible causes include carrier capacity, holidays or strikes. The dataset has no carrier or holiday data, so these are unconfirmed.
 - The final months may be incomplete, because late orders may not have been delivered when the data was collected. Check before claiming any trend at the end of the period.
