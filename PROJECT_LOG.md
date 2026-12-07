@@ -20,7 +20,7 @@
 - Monthly late rates range from 1.36% (2018-06) to 21.36% (2018-03).
 - Highest spikes: 2017-11 (14.31%), 2018-02 (15.99%), 2018-03 (21.36%).
 - Order volume grows from about 750 (2017-01) to over 7,000 per month (late 2017 and 2018), so part of the change may reflect growth, not performance.
-
+- Q4 (product category, at least 100 orders, 52 categories): late rates range from about 4% to 8.75%. Spread is narrow, so product category alone does not explain the monthly spikes.
 ## Interpretations (not yet proven)
 - Spikes in November 2017 and early 2018 coincide with peak sales periods. Possible causes include carrier capacity, holidays or strikes. The dataset has no carrier or holiday data, so these are unconfirmed.
 - The final months may be incomplete, because late orders may not have been delivered when the data was collected. Check before claiming any trend at the end of the period.
