@@ -11,6 +11,10 @@ orders = pd.read_csv(
 )
 items = pd.read_csv("data/olist_order_items_dataset.csv")
 products = pd.read_csv("data/olist_products_dataset.csv")
+
+# A product weight of 0 is impossible, so treat it as missing
+products.loc[products["product_weight_g"] == 0, "product_weight_g"] = float("nan")
+
 sellers = pd.read_csv("data/olist_sellers_dataset.csv")
 customers = pd.read_csv("data/olist_customers_dataset.csv")
 
@@ -38,7 +42,7 @@ order_level = df.groupby("order_id").agg(
     n_items=("order_item_id", "count"),
     total_price=("price", "sum"),
     total_freight=("freight_value", "sum"),
-    total_weight_g=("product_weight_g", "sum"),
+    total_weight_g=("product_weight_g", lambda s: s.sum(min_count=1)),
     seller_state=("seller_state", "first"),
     customer_state=("customer_state", "first"),
 ).reset_index()
@@ -57,6 +61,12 @@ order_level["promised_days"] = (
 order_level["same_state"] = (
     order_level["seller_state"] == order_level["customer_state"]
 ).astype(int)
+
+# Flag orders whose weight was missing, then fill with the median
+order_level["weight_missing"] = order_level["total_weight_g"].isna().astype(int)
+order_level["total_weight_g"] = order_level["total_weight_g"].fillna(
+    order_level["total_weight_g"].median()
+)
 
 # Save the modelling table
 order_level.to_csv("model_data.csv", index=False)
