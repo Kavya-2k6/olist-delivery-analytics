@@ -7,35 +7,38 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 from sklearn.metrics import precision_score, recall_score
-from src.compare_models import load_prepared, FEATURES
+from src.config import PROJECT_ROOT
+from src.compare_models import FEATURES
 from src.final_test import REVIEW_SHARE
-from src.save_model import MODEL_PATH
+
+EXPORT_DIR = PROJECT_ROOT / "data_export"
+MODEL_PATH = PROJECT_ROOT / "models" / "risk_model.joblib"
 
 st.title("Risk ranking")
 st.warning(
-    "This is a weak triage aid, not an early-warning system. It ranks orders better than "
-    "chance, but on the final test period its top 10% is only about 1.5 times as likely to be late. "
-    "Do not use it to decide on individual orders."
+    "This is a weak triage aid, not an early-warning system. It ranks orders better than chance, "
+    "but on the final test period its top 10% is only about 1.5 times as likely to be late. "
+    "The scores are rankings, not probabilities, so do not read them as the chance an order is late."
 )
+st.caption("The scores below are computed live by the saved model on the held-out test orders "
+           "(June to August 2018). The review table uses the frozen rule of reviewing the top 10%.")
 
 
 @st.cache_resource
-def load_saved_model():
+def load_model():
     if not MODEL_PATH.exists():
-        st.error("Saved model not found. Run `python -m src.save_model` first.")
+        st.error("Saved model not found in the models folder.")
         st.stop()
     return joblib.load(MODEL_PATH)
 
 
 @st.cache_data
-def score_periods():
-    # Scores validation and test with the saved model, so the page matches the pipeline
-    train, valid, test = load_prepared()
-    model = load_saved_model()
-    valid_prob = model.predict_proba(valid[FEATURES])[:, 1]
-    test_prob = model.predict_proba(test[FEATURES])[:, 1]
-    return (valid["is_late"].values, valid_prob,
-            test["is_late"].values, test_prob)
+def load_test_orders():
+    path = EXPORT_DIR / "risk_test_orders.csv"
+    if not path.exists():
+        st.error("Missing risk_test_orders.csv. Run `python -m src.export_summaries`.")
+        st.stop()
+    return pd.read_csv(path)
 
 
 def review_row(y, prob, share):
@@ -51,29 +54,19 @@ def review_row(y, prob, share):
     }
 
 
-y_v, p_v, y_t, p_t = score_periods()
+test = load_test_orders()
+model = load_model()
 
-st.subheader("Top of the ranking, reviewing 10% of orders")
-st.caption("Validation was used to build the saved model, so it is shown for reference only. "
-           "The final test is the honest result.")
+# Live inference: the saved model scores the test orders in the app
+prob = model.predict_proba(test[FEATURES])[:, 1]
+y = test["is_late"].values
 
-rows = []
-for label, y, p in [
-    ("Validation (already used for training, reference only)", y_v, p_v),
-    ("Final test (late Jun to Aug 2018, untouched)", y_t, p_t),
-]:
-    row = {"Period": label, "Base late rate": f"{y.mean() * 100:.2f}%"}
-    row.update(review_row(y, p, REVIEW_SHARE))
-    rows.append(row)
+st.subheader("Top of the ranking, reviewing 10% of test orders")
+row = {"Period": "Final test (June to August 2018, untouched)",
+       "Base late rate": f"{y.mean() * 100:.2f}%"}
+row.update(review_row(y, prob, REVIEW_SHARE))
+st.dataframe(pd.DataFrame([row]), hide_index=True, use_container_width=True)
 
-st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-
-st.subheader("Reading the numbers")
-st.write(
-    "Lift is how many times more likely a reviewed order is to be late than a random order. "
-    "The final test row is the honest result. It dropped to about 1.5, from about 3.2 on validation "
-    "when the model was being chosen. The cause of the drop is not established."
-)
 st.subheader("What the model relies on")
 st.caption("These are associations within the data, not causes. "
            "Each input is scaled, so the numbers can be compared with each other.")
@@ -81,10 +74,9 @@ st.caption("These are associations within the data, not causes. "
 
 @st.cache_data
 def feature_weights():
-    model = load_saved_model()
-    coefs = model.named_steps["model"].coef_[0]
-    names = FEATURES
-    df = pd.DataFrame({"Input": names, "Weight": coefs})
+    model_local = load_model()
+    coefs = model_local.named_steps["model"].coef_[0]
+    df = pd.DataFrame({"Input": FEATURES, "Weight": coefs})
     df["Direction"] = np.where(df["Weight"] > 0,
                                "Higher value goes with more late orders",
                                "Higher value goes with fewer late orders")
