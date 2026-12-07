@@ -21,6 +21,7 @@
 - Model: logistic regression. Random forest was compared on the same splits and was weaker on PR-AUC and ROC-AUC, so it was not chosen.
 - Cut-off: chosen by review capacity (top 1%, 5%, 10%, and so on), not by probability. Fixed probability cut-offs were rejected because most orders fell on one side of them.
 - Final test: model and review rule frozen before the test run. The test period was scored once, and the result is reported as it is.
+- Reproducibility: python run_pipeline.py rebuilds the database, model data, tests, comparison, review table and final test. Every reported number comes from this command.
 
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%.
@@ -53,8 +54,7 @@
 - The model is a weak triage aid. It ranks orders better than chance, but its top 10% is only about 1.5 times as likely to be late on the final test period.
 
 ## Known issues
-- Phase 3 code (src/modelling.py, src/seller_feature.py, src/compare_models.py, src/threshold.py, src/final_test.py) has no automated tests yet.
-- run_pipeline.py does not yet run the Phase 3 comparison or the final test, so those results are not reproducible with one command.
+
 
 ## Open questions
 - Why is MA so much later? Check carriers or distances once available. Not answerable from this dataset.
