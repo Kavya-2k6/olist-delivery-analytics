@@ -2,7 +2,7 @@ import sqlite3
 import pandas as pd
 from src.config import (
     DB_PATH, ORDERS_CSV, ITEMS_CSV, PRODUCTS_CSV,
-    SELLERS_CSV, CUSTOMERS_CSV,
+    SELLERS_CSV, CUSTOMERS_CSV, CATEGORY_CSV,
 )
 
 # Each entry: table name -> CSV file
@@ -12,6 +12,7 @@ TABLES = {
     "products": PRODUCTS_CSV,
     "sellers": SELLERS_CSV,
     "customers": CUSTOMERS_CSV,
+    "category_translation": CATEGORY_CSV,
 }
 
 def build_database():

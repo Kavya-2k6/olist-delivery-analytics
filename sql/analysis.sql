@@ -58,3 +58,30 @@ WHERE order_status = 'delivered'
 GROUP BY purchase_month
 HAVING COUNT(*) >= 100
 ORDER BY purchase_month;
+
+-- Q4: Late delivery rate by product category (English names, at least 100 orders)
+-- Business question: Do some product types arrive late more often?
+
+WITH order_categories AS (
+    SELECT DISTINCT
+        o.order_id,
+        COALESCE(t.product_category_name_english, 'unknown') AS category,
+        CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+             THEN 1 ELSE 0 END AS is_late
+    FROM orders o
+    JOIN order_items oi ON oi.order_id = o.order_id
+    JOIN products p ON p.product_id = oi.product_id
+    LEFT JOIN category_translation t
+        ON t.product_category_name = p.product_category_name
+    WHERE o.order_status = 'delivered'
+      AND o.order_delivered_customer_date IS NOT NULL
+)
+SELECT
+    category,
+    COUNT(*) AS delivered_orders,
+    SUM(is_late) AS late_orders,
+    ROUND(100.0 * SUM(is_late) / COUNT(*), 2) AS late_rate_pct
+FROM order_categories
+GROUP BY category
+HAVING COUNT(*) >= 100
+ORDER BY late_rate_pct DESC;
