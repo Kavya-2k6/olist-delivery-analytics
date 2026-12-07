@@ -23,6 +23,7 @@
 - Final test: model and review rule frozen before the test run. The test period was scored once, and the result is reported as it is.
 - Reproducibility: python run_pipeline.py rebuilds the database, model data, tests, comparison, review table and final test. Every reported number comes from this command.
 - Seller concentration is calculated per seller-order pair, consistent with Q2 and Q4. The README must state this.
+- Model weights (scaled, logistic regression, direction and strength): same_state 0.604 (fewer late), promised_days 0.558 (fewer late), seller_late_rate 0.321 (more late), total_freight 0.211 (more late), n_items 0.170 (fewer late), total_price 0.019, total_weight_g 0.007. Associations only, not causes.
 
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%.
