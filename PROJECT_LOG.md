@@ -11,6 +11,7 @@
 - 22 orders had missing product weight. Zero weights (impossible) were treated as missing. Missing weights were filled with the median and flagged with weight_missing.
 - States with fewer than 100 orders are excluded from state rankings.
 - Months with fewer than 100 delivered orders are excluded from the monthly trend.
+- Q2 and Q4 count an order once per seller state or product category it involves. An order with items from two states or categories appears in both. Totals therefore exceed 96,470 and are not meant to sum to the overall count.
 
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%.
