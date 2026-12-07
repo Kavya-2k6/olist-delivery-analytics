@@ -2,79 +2,52 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import sqlite3
 import pandas as pd
 import streamlit as st
-from src.config import DB_PATH
+from src.config import PROJECT_ROOT
+
+EXPORT_DIR = PROJECT_ROOT / "data_export"
 
 st.set_page_config(page_title="Olist Delivery Analytics", layout="wide")
 
 
-def check_database():
-    if not Path(DB_PATH).exists():
-        st.error(
-            "The database `olist.db` was not found. "
-            "Run `python run_pipeline.py` from the project root to build it."
-        )
+def check_exports():
+    required = ["overall.csv", "monthly.csv"]
+    missing = [f for f in required if not (EXPORT_DIR / f).exists()]
+    if missing:
+        st.error(f"Missing exported files: {', '.join(missing)}. "
+                 "Run `python -m src.export_summaries` from the project root.")
         st.stop()
 
 
 @st.cache_data
-def monthly_trend():
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        return pd.read_sql_query("""
-            SELECT substr(order_purchase_timestamp, 1, 7) AS month,
-                   COUNT(*) AS delivered_orders,
-                   ROUND(100.0 * SUM(CASE WHEN order_delivered_customer_date >
-                         order_estimated_delivery_date THEN 1 ELSE 0 END)
-                         / COUNT(*), 2) AS late_rate_pct
-            FROM orders
-            WHERE order_status = 'delivered'
-              AND order_delivered_customer_date IS NOT NULL
-            GROUP BY month
-            HAVING COUNT(*) >= 100
-            ORDER BY month
-        """, conn)
-    finally:
-        conn.close()
+def overall():
+    return pd.read_csv(EXPORT_DIR / "overall.csv").iloc[0]
 
 
 @st.cache_data
-def overall_rate():
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        return conn.execute("""
-            SELECT COUNT(*),
-                   SUM(CASE WHEN order_delivered_customer_date >
-                       order_estimated_delivery_date THEN 1 ELSE 0 END),
-                   ROUND(100.0 * SUM(CASE WHEN order_delivered_customer_date >
-                       order_estimated_delivery_date THEN 1 ELSE 0 END) / COUNT(*), 2)
-            FROM orders
-            WHERE order_status = 'delivered'
-              AND order_delivered_customer_date IS NOT NULL
-        """).fetchone()
-    finally:
-        conn.close()
+def monthly():
+    return pd.read_csv(EXPORT_DIR / "monthly.csv")
 
 
-check_database()
+check_exports()
 
 st.title("Olist Delivery Analytics")
-st.caption("Late deliveries on the Olist marketplace, 2016 to 2018")
+st.caption("Late deliveries on the Olist marketplace, 2016 to 2018. "
+           "All figures on this page are precomputed from the historical data.")
 
-delivered, late, rate = overall_rate()
+row = overall()
 col1, col2, col3 = st.columns(3)
-col1.metric("Delivered orders", f"{delivered:,}")
-col2.metric("Late orders", f"{late:,}")
-col3.metric("Late rate", f"{rate}%")
+col1.metric("Delivered orders", f"{int(row['delivered_orders']):,}")
+col2.metric("Late orders", f"{int(row['late_orders']):,}")
+col3.metric("Late rate", f"{row['late_rate_pct']}%")
 
 st.subheader("Late rate by purchase month")
 st.caption("Months with fewer than 100 delivered orders are excluded. "
            "The earliest month (2016-10, 265 orders) and the latest months may be "
            "incomplete or unrepresentative, so read them with care.")
-trend = monthly_trend()
-st.line_chart(trend.set_index("month")["late_rate_pct"])
+trend = monthly()
+st.line_chart(trend.set_index("purchase_month")["late_rate_pct"])
 
 st.info("Late rate spikes in November 2017 and February to March 2018. "
         "The data does not show why.")
