@@ -1,55 +1,61 @@
 # Project log: Olist delivery analytics
 
 ## Status
-- Phase 1 (foundation): done. Pipeline, tests and requirements committed.
-- Phase 2 (SQL analysis): Q1 to Q3 done with tests. Q4 onward pending.
-- Phase 3 (model): pending. Known issue: median fill uses full dataset (leakage). Fix to train-only median.
+- Phase 1 (foundation): done. Pipeline, tests, config and pinned requirements committed.
+- Phase 2 (SQL analysis): done. Q1 to Q7, each with a test. Q1 cross-checked against pandas.
+- Phase 3 (model): done. Leakage-safe pipeline, chronological split, model comparison, review-capacity ranking, one untouched final test.
+- Phase 4 (Streamlit app): not started.
+- Phase 5 (README, deployment): not started.
+- Phase 6 (interview preparation): not started.
 
 ## Decisions
 - Late = actual delivery date after estimated delivery date.
 - 8 delivered orders with no delivery date are excluded.
-- 22 orders had missing product weight. Zero weights (impossible) were treated as missing. Missing weights were filled with the median and flagged with weight_missing.
-- States with fewer than 100 orders are excluded from state rankings.
-- Months with fewer than 100 delivered orders are excluded from the monthly trend.
-- Q2 and Q4 count an order once per seller state or product category it involves. An order with items from two states or categories appears in both. Totals therefore exceed 96,470 and are not meant to sum to the overall count.
-- Orders placed from September 2018 onward are excluded from modelling. Only 20 orders exist, none delivered, so they are incomplete. April to August 2018 are 97.5% to 98.9% delivered and are kept.
-- Model: logistic regression with the honest expanding state late rate. Chosen over random forest (weaker on PR-AUC and ROC-AUC). Cut-off is chosen by review capacity, not by probability.
+- 22 orders had missing product weight. Zero weights (impossible) were treated as missing. Missing weights are flagged with weight_missing and filled inside the modelling Pipeline, using training data only.
+- States with fewer than 100 orders are excluded from state rankings. Months with fewer than 100 delivered orders are excluded from the monthly trend.
+- Q2 and Q4 count an order once per seller state or category it involves, so totals exceed 96,470 by design.
+- Orders placed from September 2018 onward are excluded from modelling. Only 20 exist, none delivered. April to August 2018 are 97.5% to 98.9% delivered and are kept.
+- Split: chronological. Earliest 70% of orders train, next 15% validate, last 15% test. Nothing is shuffled.
+- Features (6 base plus 1 state feature): n_items, total_price, total_freight, total_weight_g, promised_days, same_state, seller_late_rate. Each is known at purchase time.
+- seller_late_rate is a state-level rate, not a per-seller rate. For each order, it uses only earlier orders in the same state. If a state has fewer than 50 earlier orders, it uses the overall rate of all earlier orders.
+- Model: logistic regression. Random forest was compared on the same splits and was weaker on PR-AUC and ROC-AUC, so it was not chosen.
+- Cut-off: chosen by review capacity (top 1%, 5%, 10%, and so on), not by probability. Fixed probability cut-offs were rejected because most orders fell on one side of them.
+- Final test: model and review rule frozen before the test run. The test period was scored once, and the result is reported as it is.
 
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%.
 - pandas count was 96,478 before dropping 8 orders with no date. SQL excludes them.
-- MA has the highest late rate among large states (23.14%, 389 orders). Investigate next.
-- SP has 68,635 orders with an 8.74% late rate, close to the average.
-- Monthly late rates range from 1.36% (2018-06) to 21.36% (2018-03).
-- Highest spikes: 2017-11 (14.31%), 2018-02 (15.99%), 2018-03 (21.36%).
-- Order volume grows from about 750 (2017-01) to over 7,000 per month (late 2017 and 2018), so part of the change may reflect growth, not performance.
-- Q4 (product category, at least 100 orders, 52 categories): late rates range from about 4% to 8.75%. Spread is narrow, so product category alone does not explain the monthly spikes.
-- Q5 (days vs promise, 96,470 delivered orders): average delivery is 11.18 days before the promise. Late orders miss by 9.55 days on average.
-- Q6 (top 20 sellers by late order count, at least 50 orders): the largest late-order counts (49 to 63) come partly from high volume. Seller 8160… has a 16.58% late rate on 380 orders, while seller 3d87… has 5.92% on 1,064 orders. Rate and volume must be read together.
-- Q7 (highest late rate, at least 50 orders): the worst sellers reach 16% to 18% late, on 50 to 89 orders each. Q6 and Q7 identify different sellers, so both lists are needed for review.
-- Validation (chronological, last ~70% to 85% of orders): late rate 5.34%. Logistic regression PR-AUC 0.1204, ROC-AUC 0.7241, precision 9.38%, recall 69.73% at cut-off 0.5. Random forest PR-AUC 0.1141, ROC-AUC 0.6928. Logistic regression kept as the simpler model with comparable or better results.
-- Added state-level late rate (calculated from training orders only). Logistic regression PR-AUC on validation rose from 0.1204 to 0.1394. Kept, since the gain exceeds the 0.01 rule. Not a per-seller rate. To be confirmed on test in Step 6.
-- Risk ranking on chronological validation (base late rate 5.34%): top 1% reviewed gives 22.8% late (lift 4.3); top 10% gives 17.1% late (lift 3.2) and catches 32% of late orders. Fixed probability cut-offs were rejected because most orders fell on one side of them.
-- FINAL TEST (untouched, June to August 2018, 14,471 orders, base late rate 6.61%): PR-AUC 0.0967, ROC-AUC 0.6023. Top 10% reviewed: 9.8% late (lift 1.48), catches 14.8% of late orders. Performance is substantially weaker than on validation (lift 3.20). Model is a weak triage aid. Reported as-is.
-## Interpretations (not yet proven)
-- Spikes in November 2017 and early 2018 coincide with peak sales periods. Possible causes include carrier capacity, holidays or strikes. The dataset has no carrier or holiday data, so these are unconfirmed.
-- The final months may be incomplete, because late orders may not have been delivered when the data was collected. Check before claiming any trend at the end of the period.
+- Monthly late rates range from 1.36% (2018-06) to 21.36% (2018-03). Highest spikes: 2017-11 (14.31%), 2018-02 (15.99%), 2018-03 (21.36%).
+- Order volume grows from about 750 (2017-01) to over 7,000 per month (late 2017 and 2018), so part of the monthly change may reflect growth.
+- Q2: MA has the highest late rate among large states (23.14%, 389 orders). SP has 68,635 orders at 8.74%.
+- Q4: late rates by category range from about 4% to 8.75% across 52 categories. Product category alone does not explain the monthly spikes.
+- Q5: average delivery is 11.18 days before the promise. Late orders miss by 9.55 days on average.
+- Q6: the sellers with the most late orders are partly high-volume. Seller 8160… has a 16.58% late rate on 380 orders. Seller 3d87… has 5.92% on 1,064 orders.
+- Q7: the highest-rate sellers reach 16% to 18% late, on 50 to 89 orders each. Q6 and Q7 identify different sellers.
+- Validation, without the state feature: late rate 5.34%. Logistic regression PR-AUC 0.1204, ROC-AUC 0.7241. Random forest PR-AUC 0.1141.
+- Validation, with the state feature (honest, expanding version): logistic PR-AUC 0.1354, ROC-AUC 0.7218. Random forest PR-AUC 0.1082. The gain of 0.015 over the no-state baseline clears the 0.01 rule, so the feature is kept.
+- Review-capacity ranking on validation (base 5.34%): top 1% gives 22.8% late (lift 4.3). Top 10% gives 17.1% late (lift 3.2) and catches 32% of late orders.
+- FINAL TEST (untouched, June to August 2018, 14,471 orders, base 6.61%): PR-AUC 0.0967, ROC-AUC 0.6023. Top 10% reviewed: 9.8% late (lift 1.48), catches 14.8% of late orders. Substantially weaker than validation. The model is a weak triage aid. Reported as-is.
 
-## Model (baseline)
-- Logistic regression, balanced class weights, 80/20 split.
-- Accuracy 56.82%, precision 11.64%, recall 65.62%.
-- Always predicting on-time gives 91.89% accuracy, so accuracy alone is misleading.
+## Superseded results (do not quote)
+- The 0.1394 validation PR-AUC came from a state feature that used training outcomes, including each order's own outcome. It was leaky and is replaced by the honest value of 0.1354.
+- The model numbers from the random split (56.82% accuracy, 11.64% precision, 65.62% recall) are superseded by the chronological results.
+- The 0.5-cut-off precision and recall on the expanding feature (6.42% precision, 95.47% recall) are not meaningful, because most orders land on one side of 0.5.
+
+## Interpretations (not proven)
+- Spikes in November 2017 and early 2018 coincide with peak sales periods. Possible causes include carrier capacity, holidays or strikes. The dataset has no carrier or holiday data.
+- The model's performance drops from validation to the final test period. Cause not established. In production it would need monitoring and retraining.
 
 ## Known limitations
-- Historical public data, no carrier or route information.
+- Historical public data. No carrier, route, holiday or per-seller history beyond the state rate.
 - Same-state shipping is associated with fewer late orders. This is correlation, not proof of cause.
 - An order with items from sellers in two states counts in both states.
-- Monthly trends are based on purchase month, and volume changes sharply over time.
-- Fixed: missing-weight median was calculated on all orders (750 g). It is now learned from training orders only (800 g), via a scikit-learn Pipeline in src/modelling.py.
-- Earlier model numbers (56.82% accuracy, 11.64% precision, 65.62% recall) came from a random split and are superseded by the chronological results above.
-- Model performance degrades from validation to the final test period. Cause not established. Monitoring and retraining would be needed in production.
+- The model is a weak triage aid. It ranks orders better than chance, but its top 10% is only about 1.5 times as likely to be late on the final test period.
+
+## Known issues
+- Phase 3 code (src/modelling.py, src/seller_feature.py, src/compare_models.py, src/threshold.py, src/final_test.py) has no automated tests yet.
+- run_pipeline.py does not yet run the Phase 3 comparison or the final test, so those results are not reproducible with one command.
 
 ## Open questions
-- Why is MA so much later? Check carriers or distances once available.
-- Do the monthly spikes come from product mix? Q4 (by category) tests this.
-- Compare a second model before finalising the README.
+- Why is MA so much later? Check carriers or distances once available. Not answerable from this dataset.
+- How concentrated is the delivery problem? Partly answered by Q6 and Q7. A formal share-of-late-orders-by-top-sellers query is still missing.
