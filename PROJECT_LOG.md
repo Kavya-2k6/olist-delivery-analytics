@@ -12,6 +12,7 @@
 - States with fewer than 100 orders are excluded from state rankings.
 - Months with fewer than 100 delivered orders are excluded from the monthly trend.
 - Q2 and Q4 count an order once per seller state or product category it involves. An order with items from two states or categories appears in both. Totals therefore exceed 96,470 and are not meant to sum to the overall count.
+- Orders placed from September 2018 onward are excluded from modelling. Only 20 orders exist, none delivered, so they are incomplete. April to August 2018 are 97.5% to 98.9% delivered and are kept.
 
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%.
