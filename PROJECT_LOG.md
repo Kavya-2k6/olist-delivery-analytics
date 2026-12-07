@@ -24,6 +24,7 @@
 - Reproducibility: python run_pipeline.py rebuilds the database, model data, tests, comparison, review table and final test. Every reported number comes from this command.
 - Seller concentration is calculated per seller-order pair, consistent with Q2 and Q4. The README must state this.
 - Model weights (scaled, logistic regression, direction and strength): same_state 0.604 (fewer late), promised_days 0.558 (fewer late), seller_late_rate 0.321 (more late), total_freight 0.211 (more late), n_items 0.170 (fewer late), total_price 0.019, total_weight_g 0.007. Associations only, not causes.
+- Continuous integration: GitHub Actions runs the data-free logic tests on every push. requirements.txt lists only the packages this project uses, so it installs on a clean Linux runner. The full pipeline (which needs the Olist CSVs) runs locally with run_pipeline.py.
 
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%.
