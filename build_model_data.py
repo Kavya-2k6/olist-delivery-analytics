@@ -27,3 +27,40 @@ df = df.merge(customers, on="customer_id", how="left")
 print("Rows after joining:", len(df))
 print("Unique orders:", df["order_id"].nunique())
 print("Columns:", list(df.columns))
+
+# Features that are known at purchase time
+# Calculate per-order totals from item rows
+order_level = df.groupby("order_id").agg(
+    customer_id=("customer_id", "first"),
+    purchase_time=("order_purchase_timestamp", "first"),
+    estimated_date=("order_estimated_delivery_date", "first"),
+    delivered_date=("order_delivered_customer_date", "first"),
+    n_items=("order_item_id", "count"),
+    total_price=("price", "sum"),
+    total_freight=("freight_value", "sum"),
+    total_weight_g=("product_weight_g", "sum"),
+    seller_state=("seller_state", "first"),
+    customer_state=("customer_state", "first"),
+).reset_index()
+
+# Target: 1 if delivered after the estimated date, else 0
+order_level["is_late"] = (
+    order_level["delivered_date"] > order_level["estimated_date"]
+).astype(int)
+
+# Feature: promised delivery window in days (known at purchase time)
+order_level["promised_days"] = (
+    order_level["estimated_date"] - order_level["purchase_time"]
+).dt.days
+
+# Feature: same-state flag (1 if seller and customer share a state)
+order_level["same_state"] = (
+    order_level["seller_state"] == order_level["customer_state"]
+).astype(int)
+
+# Save the modelling table
+order_level.to_csv("model_data.csv", index=False)
+
+print("\nOne row per order:", len(order_level))
+print("Late rate:", round(order_level["is_late"].mean() * 100, 2), "%")
+print("Saved model_data.csv")
