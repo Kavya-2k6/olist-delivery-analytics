@@ -104,3 +104,13 @@ def test_q6_sellers_have_minimum_volume():
         conn.close()
     assert len(rows) > 0
     assert all(row[1] >= 50 for row in rows)
+
+def test_q7_rates_are_valid():
+    conn = get_conn()
+    try:
+        rows = conn.execute(get_statement(6)).fetchall()
+    finally:
+        conn.close()
+    assert len(rows) > 0
+    assert all(row[1] >= 50 for row in rows)
+    assert all(0 <= row[3] <= 100 for row in rows)
