@@ -1,0 +1,41 @@
+-- Q1: Overall late delivery rate for delivered orders
+-- Business question: How often do we miss the promised delivery date?
+
+SELECT
+    COUNT(*) AS delivered_orders,
+    SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date
+             THEN 1 ELSE 0 END) AS late_orders,
+    ROUND(
+        100.0 * SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date
+                         THEN 1 ELSE 0 END) / COUNT(*),
+        2
+    ) AS late_rate_pct
+FROM orders
+WHERE order_status = 'delivered'
+  AND order_delivered_customer_date IS NOT NULL;
+
+  -- Q2: Late delivery rate by seller state
+-- Business question: Which seller regions cause the most late deliveries?
+
+WITH order_sellers AS (
+    -- One row per order and seller state (an order can have several items)
+    SELECT DISTINCT
+        o.order_id,
+        s.seller_state,
+        CASE WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date
+             THEN 1 ELSE 0 END AS is_late
+    FROM orders o
+    JOIN order_items oi ON oi.order_id = o.order_id
+    JOIN sellers s ON s.seller_id = oi.seller_id
+    WHERE o.order_status = 'delivered'
+      AND o.order_delivered_customer_date IS NOT NULL
+)
+SELECT
+    seller_state,
+    COUNT(*) AS delivered_orders,
+    SUM(is_late) AS late_orders,
+    ROUND(100.0 * SUM(is_late) / COUNT(*), 2) AS late_rate_pct
+FROM order_sellers
+GROUP BY seller_state
+HAVING COUNT(*) >= 100   -- ignore states too small to judge reliably
+ORDER BY late_rate_pct DESC;
