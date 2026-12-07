@@ -23,6 +23,7 @@
 - Order volume grows from about 750 (2017-01) to over 7,000 per month (late 2017 and 2018), so part of the change may reflect growth, not performance.
 - Q4 (product category, at least 100 orders, 52 categories): late rates range from about 4% to 8.75%. Spread is narrow, so product category alone does not explain the monthly spikes.
 - Q5 (days vs promise, 96,470 delivered orders): average delivery is 11.18 days before the promise. Late orders miss by 9.55 days on average.
+- Q6 (top 20 sellers by late order count, at least 50 orders): the largest late-order counts (49 to 63) come partly from high volume. Seller 8160… has a 16.58% late rate on 380 orders, while seller 3d87… has 5.92% on 1,064 orders. Rate and volume must be read together.
 
 ## Interpretations (not yet proven)
 - Spikes in November 2017 and early 2018 coincide with peak sales periods. Possible causes include carrier capacity, holidays or strikes. The dataset has no carrier or holiday data, so these are unconfirmed.
