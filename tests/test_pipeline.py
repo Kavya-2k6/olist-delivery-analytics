@@ -95,3 +95,12 @@ def test_q5_days_late_is_positive():
         conn.close()
     assert count == 96470
     assert avg_late > 0
+
+def test_q6_sellers_have_minimum_volume():
+    conn = get_conn()
+    try:
+        rows = conn.execute(get_statement(5)).fetchall()
+    finally:
+        conn.close()
+    assert len(rows) > 0
+    assert all(row[1] >= 50 for row in rows)
