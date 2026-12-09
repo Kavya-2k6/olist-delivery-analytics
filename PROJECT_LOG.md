@@ -6,7 +6,7 @@
 - Phase 3 (model): done. Leakage-safe pipeline, chronological split, model comparison, review-capacity ranking, one final test.
 - Phase 4 (Streamlit app): done. Three pages (Overview, Where lateness happens, Risk ranking). Analytics pages read precomputed exports. The risk page scores test orders live with the saved model.
 - Phase 5 (README, deployment): done. Live at https://olist-delivery-analysis.streamlit.app/. CI runs the data-free logic tests on every push.
-- Phase 6 (interview preparation): not started. Optional Docker not started.
+- Optional Docker: done. Image builds and runs the Streamlit app locally on port 8501. Build depends on a local wheels/ folder (see Decisions).
 
 ## Decisions
 - Late = actual delivery date after estimated delivery date. Eight delivered orders with no delivery date are excluded.
@@ -27,7 +27,7 @@
 - Per-seller history feature (per-seller late rate from earlier delivered orders, smoothed toward the overall rate with weight 20) was tested on validation and not adopted. PR-AUC fell from 0.1326 to 0.1255. Its code remains in src/seller_history.py and src/seller_compare.py for transparency. The current model does not use it.
 - Continuous integration: GitHub Actions runs the data-free logic tests on every push. requirements.txt lists only the packages this project uses, so it installs on a clean Linux runner.
 - Deployment: the deployed app reads committed exports in data_export/ and the committed model in models/. It does not need the raw CSVs or olist.db.
-
+- Docker: the Dockerfile builds the app from the Python 3.13 slim base image. Packages install from a local wheels/ folder (created with pip download for Linux), because the home network repeatedly dropped package downloads during a normal install. wheels/ is not in Git, so the image cannot be built from the repository alone. Rebuilding from requirements.txt on a stable network would remove this dependency.
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%. pandas counted 96,478 before dropping 8 orders with no date; SQL excludes them.
 - Monthly late rates range from 1.36% (2018-06) to 21.36% (2018-03). Highest spikes: 2017-11 (14.31%), 2018-02 (15.99%), 2018-03 (21.36%).

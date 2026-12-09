@@ -92,3 +92,5 @@ python run_pipeline.py
 ```
 
 This rebuilds the database, the model data, the tests, the comparison, the review table, the final test, the saved model, and the exports. Every number above comes from this command.
+
+**Docker (optional):** the image is built from a local `wheels/` folder of Linux packages, created with `pip download -r requirements.txt -d wheels --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 --platform manylinux_2_24_x86_64 --platform manylinux_2_17_x86_64 --platform any --python-version 3.13 --only-binary=:all: `. Then run `docker build -t olist-app .` and `docker run -p 8501:8501 olist-app`. Because `wheels/` is not stored in Git, the image cannot be built from the repository alone.
