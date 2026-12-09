@@ -7,13 +7,14 @@ from src.modelling import prepare_weights
 
 
 def load_small():
-    # Small hand-made table, so the rules can be checked by hand
+    purchase = pd.to_datetime([
+        "2018-01-01", "2018-01-02", "2018-01-03", "2018-01-04",
+        "2018-01-05", "2018-01-06", "2018-01-07", "2018-01-08",
+    ])
     return pd.DataFrame({
         "order_id": [f"o{i}" for i in range(8)],
-        "purchase_time": pd.to_datetime([
-            "2018-01-01", "2018-01-02", "2018-01-03", "2018-01-04",
-            "2018-01-05", "2018-01-06", "2018-01-07", "2018-01-08",
-        ]),
+        "purchase_time": purchase,
+        "delivered_date": purchase + pd.Timedelta(days=2),
         "seller_state": ["SP", "SP", "RJ", "SP", "RJ", "SP", "RJ", "SP"],
         "is_late": [1, 0, 1, 1, 0, 0, 1, 1],
     })

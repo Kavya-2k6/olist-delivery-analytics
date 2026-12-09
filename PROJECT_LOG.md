@@ -38,7 +38,7 @@
 - Q7: the highest-rate sellers reach 16% to 18% late, on 50 to 89 orders each. Q6 and Q7 identify different sellers.
 - Q8 (seller concentration, counted per seller-order pair): 2,970 sellers. The top 10% of sellers (about 297) account for 72.77% of late seller-order pairs (5,708 of 7,844). Pairs differ from the 7,826 orders because orders with items from two sellers count once per seller. Concentration shows where late orders come from, not why.
 - Validation, without the state feature: late rate 5.34%. Logistic regression PR-AUC 0.1204, ROC-AUC 0.7241. Random forest PR-AUC 0.1141.
-- Validation, with the state feature (honest, expanding version): logistic PR-AUC 0.1354, ROC-AUC 0.7218. Random forest PR-AUC 0.1082. The gain of 0.015 over the no-state baseline clears the 0.01 rule, so the feature is kept.
+- Validation, corrected state feature (delivery-time availability): logistic PR-AUC 0.1326, ROC-AUC 0.7199. Random forest PR-AUC 0.0980. Previously 0.1354 and 0.7218 (logistic) and 0.1082 (forest), which used purchase-time availability and were leaky.
 - Review-capacity ranking on validation (base 5.34%): top 1% gives 22.8% late (lift 4.3). Top 10% gives 17.1% late (lift 3.2) and catches 32% of late orders.
 - FINAL TEST (untouched, June to August 2018, 14,471 orders, base 6.61%): PR-AUC 0.0967, ROC-AUC 0.6023. Top 10% reviewed: 9.8% late (lift 1.48), catches 14.8% of late orders. Substantially weaker than validation. The model is a weak triage aid. Reported as-is.
 
@@ -46,6 +46,7 @@
 - The 0.1394 validation PR-AUC came from a state feature that used training outcomes, including each order's own outcome. It was leaky and is replaced by the honest value of 0.1354.
 - The model numbers from the random split (56.82% accuracy, 11.64% precision, 65.62% recall) are superseded by the chronological results.
 - The 0.5-cut-off precision and recall on the expanding feature (6.42% precision, 95.47% recall) are not meaningful, because most orders land on one side of 0.5.
+- Validation figures from purchase-time availability (0.1354 logistic, 0.1082 forest) are superseded by the corrected figures above.
 
 ## Interpretations (not proven)
 - Spikes in November 2017 and early 2018 coincide with peak sales periods. Possible causes include carrier capacity, holidays or strikes. The dataset has no carrier or holiday data.

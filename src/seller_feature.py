@@ -5,25 +5,43 @@ MIN_HISTORY = 50
 
 
 def add_expanding_state_rate(df):
-    # Adds 'seller_late_rate' to each order, using only orders placed earlier.
-    df = df.sort_values("purchase_time").copy()
-    late = df["is_late"].astype(float)
+    """Adds 'seller_late_rate' to each order, using only outcomes known at purchase time.
 
-    # Fallback: late rate across ALL earlier orders
-    earlier_all = np.arange(len(df))
-    late_before_all = (late.cumsum() - late).values
-    overall = np.where(earlier_all > 0,
-                       late_before_all / np.maximum(earlier_all, 1),
-                       0.0)
+    An earlier order's outcome counts only if it was DELIVERED strictly before this
+    order was PLACED. The order's own outcome is never used. If a state has fewer than
+    MIN_HISTORY known outcomes, the overall rate of known outcomes is used instead.
+    """
+    df = df.reset_index(drop=True).copy()
+    purchase = pd.to_datetime(df["purchase_time"]).to_numpy()
+    delivered = pd.to_datetime(df["delivered_date"]).to_numpy()
+    states = df["seller_state"].to_numpy()
+    late = df["is_late"].to_numpy().astype(float)
 
-    # Per state: how many earlier orders, and how many of them were late
-    earlier_state = df.groupby("seller_state").cumcount().values
-    late_before_state = (late.groupby(df["seller_state"]).cumsum() - late).values
-    state_rate = np.where(earlier_state > 0,
-                          late_before_state / np.maximum(earlier_state, 1),
-                          0.0)
+    by_known = np.argsort(delivered, kind="stable")   # outcomes, in the order they become known
+    by_placed = np.argsort(purchase, kind="stable")   # orders, in the order they are placed
 
-    # Use the state's own rate once it has enough history, otherwise the fallback
-    df["seller_late_rate"] = np.where(earlier_state >= MIN_HISTORY,
-                                      state_rate, overall)
-    return df.sort_index()
+    late_by_state, count_by_state = {}, {}
+    total_late, total_count = 0.0, 0
+    ptr = 0
+    rate = np.zeros(len(df))
+
+    for i in by_placed:
+        # Reveal every outcome delivered strictly before this order was placed
+        while ptr < len(by_known) and delivered[by_known[ptr]] < purchase[i]:
+            j = by_known[ptr]
+            s = states[j]
+            late_by_state[s] = late_by_state.get(s, 0.0) + late[j]
+            count_by_state[s] = count_by_state.get(s, 0) + 1
+            total_late += late[j]
+            total_count += 1
+            ptr += 1
+
+        overall = total_late / total_count if total_count else 0.0
+        n_state = count_by_state.get(states[i], 0)
+        if n_state >= MIN_HISTORY:
+            rate[i] = late_by_state[states[i]] / n_state
+        else:
+            rate[i] = overall
+
+    df["seller_late_rate"] = rate
+    return df
