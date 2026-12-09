@@ -7,7 +7,7 @@ WORKDIR /app
 # Copy only the requirements first, so Docker can reuse this step if the code changes
 COPY requirements.txt .
 
-# Install the libraries the project needs, without keeping download caches in the image
+# Install the libraries from the local wheels folder, with no internet access and no download caches
 COPY wheels/ /wheels/
 RUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt
 
