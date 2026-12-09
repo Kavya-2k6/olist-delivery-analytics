@@ -25,6 +25,7 @@
 - Seller concentration is calculated per seller-order pair, consistent with Q2 and Q4. The README must state this.
 - Model weights (scaled, logistic regression, direction and strength): same_state 0.604 (fewer late), promised_days 0.558 (fewer late), seller_late_rate 0.321 (more late), total_freight 0.211 (more late), n_items 0.170 (fewer late), total_price 0.019, total_weight_g 0.007. Associations only, not causes.
 - Continuous integration: GitHub Actions runs the data-free logic tests on every push. requirements.txt lists only the packages this project uses, so it installs on a clean Linux runner. The full pipeline (which needs the Olist CSVs) runs locally with run_pipeline.py.
+- Seller history feature (per-seller late rate from earlier delivered orders, smoothed toward the overall rate with weight 20) was tested on validation and not adopted. PR-AUC fell from 0.1326 (state rate only) to 0.1255. Top-10 lift and ROC-AUC also fell. The experiment code remains in src/seller_history.py and src/seller_compare.py for transparency. The current model is unchanged.
 
 ## Verified numbers
 - Overall late rate: 7,826 of 96,470 delivered orders with dates = 8.11%.
@@ -42,6 +43,7 @@
 - Review-capacity ranking on validation (base 5.34%): top 1% gives 22.8% late (lift 4.3). Top 10% gives 17.1% late (lift 3.2) and catches 32% of late orders.
 - FINAL TEST (untouched, June to August 2018, 14,471 orders, base 6.61%): PR-AUC 0.0967, ROC-AUC 0.6023. Top 10% reviewed: 9.8% late (lift 1.48), catches 14.8% of late orders. Substantially weaker than validation. The model is a weak triage aid. Reported as-is.
 - State feature check (corrected, delivery-time availability, validation): without state feature PR-AUC 0.1204, ROC-AUC 0.7241. With state feature PR-AUC 0.1326, ROC-AUC 0.7199. PR-AUC gain 0.012 clears the 0.01 rule, so the state feature is kept. ROC-AUC slightly lower, so the gain is concentrated at the top of the ranking.
+- Seller history experiment (validation): baseline PR-AUC 0.1204, + state 0.1326, + state + seller history 0.1255. Seller history did not improve the model.
 
 ## Superseded results (do not quote)
 - The 0.1394 validation PR-AUC came from a state feature that used training outcomes, including each order's own outcome. It was leaky and is replaced by the honest value of 0.1354.
