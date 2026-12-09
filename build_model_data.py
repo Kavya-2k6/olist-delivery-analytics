@@ -67,6 +67,15 @@ order_level["weight_missing"] = order_level["total_weight_g"].isna().astype(int)
 order_level["total_weight_g"] = order_level["total_weight_g"].fillna(
     order_level["total_weight_g"].median()
 )
+# Seller for each order: the seller of its lowest-numbered item.
+# Chosen separately so no existing column changes.
+first_seller = (
+    df.sort_values("order_item_id")
+      .groupby("order_id")["seller_id"]
+      .first()
+      .rename("seller_id")
+)
+order_level = order_level.merge(first_seller, left_on="order_id", right_index=True, how="left")
 
 # Save the modelling table
 order_level.to_csv("model_data.csv", index=False)
