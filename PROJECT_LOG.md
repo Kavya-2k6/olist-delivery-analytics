@@ -41,6 +41,7 @@
 - Validation, corrected state feature (delivery-time availability): logistic PR-AUC 0.1326, ROC-AUC 0.7199. Random forest PR-AUC 0.0980. Previously 0.1354 and 0.7218 (logistic) and 0.1082 (forest), which used purchase-time availability and were leaky.
 - Review-capacity ranking on validation (base 5.34%): top 1% gives 22.8% late (lift 4.3). Top 10% gives 17.1% late (lift 3.2) and catches 32% of late orders.
 - FINAL TEST (untouched, June to August 2018, 14,471 orders, base 6.61%): PR-AUC 0.0967, ROC-AUC 0.6023. Top 10% reviewed: 9.8% late (lift 1.48), catches 14.8% of late orders. Substantially weaker than validation. The model is a weak triage aid. Reported as-is.
+- State feature check (corrected, delivery-time availability, validation): without state feature PR-AUC 0.1204, ROC-AUC 0.7241. With state feature PR-AUC 0.1326, ROC-AUC 0.7199. PR-AUC gain 0.012 clears the 0.01 rule, so the state feature is kept. ROC-AUC slightly lower, so the gain is concentrated at the top of the ranking.
 
 ## Superseded results (do not quote)
 - The 0.1394 validation PR-AUC came from a state feature that used training outcomes, including each order's own outcome. It was leaky and is replaced by the honest value of 0.1354.
